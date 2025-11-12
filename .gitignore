@@ -34,6 +34,8 @@ env/
 # Project specific
 katherine_memory.json
 katherine_*.png
+chatbot.db
+instance/
 
 # OS
 .DS_Store

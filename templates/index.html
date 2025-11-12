@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Character Chat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✨ Character Chat</h1>
+            <p class="subtitle">Choose your companion</p>
+            
+            <div class="nsfw-toggle-container">
+                <label class="toggle-label">
+                    <span class="toggle-text">NSFW Mode</span>
+                    <input type="checkbox" id="nsfwToggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            
+            <button class="create-btn" onclick="window.location.href='/creator'">
+                <span>+ Create Character</span>
+            </button>
+        </header>
+
+        <div class="characters-section">
+            <h2 class="section-title">Featured Characters</h2>
+            <div class="characters-grid">
+                {% for character in characters %}
+                <div class="character-card" onclick="selectCharacter({{ character.id }})">
+                    <div class="character-avatar">
+                        <div class="avatar-placeholder">{{ character.name[0] }}</div>
+                    </div>
+                    <div class="character-info">
+                        <h3 class="character-name">{{ character.name }}</h3>
+                        <div class="character-tags">
+                            {% for tag in character.tags.split(',') %}
+                            <span class="tag">{{ tag.strip() }}</span>
+                            {% endfor %}
+                        </div>
+                        <p class="character-bio">{{ character.bio }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if custom_characters %}
+        <div class="characters-section">
+            <h2 class="section-title">Custom Characters</h2>
+            <div class="characters-grid">
+                {% for character in custom_characters %}
+                <div class="character-card" onclick="selectCharacter({{ character.id }})">
+                    <div class="character-avatar">
+                        <div class="avatar-placeholder">{{ character.name[0] }}</div>
+                    </div>
+                    <div class="character-info">
+                        <h3 class="character-name">{{ character.name }}</h3>
+                        <div class="character-tags">
+                            {% for tag in character.tags.split(',') %}
+                            <span class="tag">{{ tag.strip() }}</span>
+                            {% endfor %}
+                        </div>
+                        <p class="character-bio">{{ character.bio }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function selectCharacter(characterId) {
+            const nsfwEnabled = document.getElementById('nsfwToggle').checked;
+            window.location.href = `/chat/${characterId}?nsfw=${nsfwEnabled}`;
+        }
+    </script>
+</body>
+</html>

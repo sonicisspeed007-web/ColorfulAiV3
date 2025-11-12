@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat with {{ character.name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <button class="back-btn" onclick="window.location.href='/'">← Back</button>
+            <div class="chat-header-info">
+                <div class="header-avatar">{{ character.name[0] }}</div>
+                <div>
+                    <h2 class="chat-character-name">{{ character.name }}</h2>
+                    <span class="chat-status">Online</span>
+                </div>
+            </div>
+            <div class="chat-controls">
+                <button class="control-btn" onclick="toggleNSFW()" id="nsfwBtn">
+                    {{ 'NSFW' if nsfw_mode else 'SFW' }}
+                </button>
+                <button class="control-btn" onclick="clearChat()">Clear</button>
+            </div>
+        </div>
+
+        <div class="messages-container" id="messagesContainer">
+            {% for memory in memories %}
+            <div class="message {{ 'user-message' if memory.role == 'user' else 'bot-message' }}">
+                <div class="message-content">{{ memory.content }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="input-container">
+            <textarea 
+                id="messageInput" 
+                placeholder="Type your message..." 
+                rows="1"
+                onkeypress="handleKeyPress(event)"></textarea>
+            <button onclick="sendMessage()" class="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const characterId = {{ character.id }};
+        let nsfwMode = {{ 'true' if nsfw_mode else 'false' }};
+        let isFirstMessage = {{ 'true' if memories|length == 0 else 'false' }};
+
+        function scrollToBottom() {
+            const container = document.getElementById('messagesContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addMessage(content, isUser) {
+            const container = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+            container.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addMessage(message, true);
+            input.value = '';
+            input.style.height = 'auto';
+            
+            try {
+                const response = await fetch(`/api/chat/${characterId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        nsfw: nsfwMode
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    addMessage('Error: ' + data.error, false);
+                } else {
+                    addMessage(data.response, false);
+                }
+            } catch (error) {
+                addMessage('Error: Failed to send message', false);
+            }
+        }
+
+        async function toggleNSFW() {
+            try {
+                const response = await fetch(`/api/toggle_nsfw/${characterId}`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                nsfwMode = data.nsfw_enabled;
+                document.getElementById('nsfwBtn').textContent = nsfwMode ? 'NSFW' : 'SFW';
+            } catch (error) {
+                console.error('Failed to toggle NSFW:', error);
+            }
+        }
+
+        async function clearChat() {
+            if (!confirm('Clear all messages with this character?')) return;
+            
+            try {
+                await fetch(`/api/clear_chat/${characterId}`, {
+                    method: 'POST'
+                });
+                document.getElementById('messagesContainer').innerHTML = '';
+                isFirstMessage = true;
+            } catch (error) {
+                console.error('Failed to clear chat:', error);
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        const textarea = document.getElementById('messageInput');
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 150) + 'px';
+        });
+
+        scrollToBottom();
+    </script>
+</body>
+</html>

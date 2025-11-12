@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Character</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="creator-container">
+        <div class="creator-header">
+            <button class="back-btn" onclick="window.location.href='/'">← Back</button>
+            <h1>Create Your Character</h1>
+        </div>
+
+        <div class="creator-form">
+            <div class="privacy-notice">
+                <strong>📢 Privacy Notice:</strong> Characters you create will be <strong>PUBLIC</strong> - anyone can chat with them! However, your <strong>conversations are PRIVATE</strong> - only you can see your chats. Create characters others will enjoy talking to!
+            </div>
+
+            <div class="form-section">
+                <label>Character Name</label>
+                <input type="text" id="charName" placeholder="e.g., Black Widow, Tails, etc.">
+            </div>
+
+            <div class="form-section">
+                <label>Character Type</label>
+                <select id="charType">
+                    <option value="female">Female</option>
+                    <option value="futa">Futa</option>
+                    <option value="femboy">Femboy</option>
+                    <option value="male">Male</option>
+                    <option value="non-binary">Non-Binary</option>
+                    <option value="multiple">Multiple Characters</option>
+                </select>
+            </div>
+
+            <div class="form-section">
+                <label>Tags (comma-separated)</label>
+                <input type="text" id="charTags" placeholder="e.g., confident, spy, athletic">
+            </div>
+
+            <div class="form-section">
+                <label>Biography</label>
+                <textarea id="charBio" rows="4" placeholder="Describe who this character is, what they do, their appearance, etc. This is what users will see when selecting the character."></textarea>
+            </div>
+
+            <div class="form-section">
+                <label>Personality (NSFW Mode)</label>
+                <textarea id="charPersonalityNSFW" rows="8" placeholder="Describe how they act in NSFW mode. Include:
+- Who they are (job, appearance, current situation)
+- Personality traits
+- How they text/talk
+- What makes them unique
+
+Example: You are Black Widow - a skilled spy and agent. Confident, seductive, dangerous. You're in your apartment after a mission, still in tactical gear. Direct communicator, uses innuendo, shows dominance..."></textarea>
+            </div>
+
+            <div class="form-section">
+                <label>Personality (SFW Mode)</label>
+                <textarea id="charPersonalitySFW" rows="8" placeholder="Describe how they act in SFW mode. Include:
+- Who they are (background, interests)
+- Personality in casual settings
+- Conversation style
+- Friendly/wholesome traits
+
+Example: You are Black Widow - an Avenger and friend. Professional but warm, shares mission stories, talks about training and teamwork. Protective, loyal, occasionally opens up about past..."></textarea>
+            </div>
+
+            <div class="form-section">
+                <label>
+                    <input type="checkbox" id="charNSFWDefault" checked>
+                    Start in NSFW mode by default
+                </label>
+            </div>
+
+            <button class="create-submit-btn" onclick="createCharacter()">Create Character</button>
+        </div>
+    </div>
+
+    <script>
+        async function createCharacter() {
+            const name = document.getElementById('charName').value.trim();
+            const bio = document.getElementById('charBio').value.trim();
+            const personalityNSFW = document.getElementById('charPersonalityNSFW').value.trim();
+            const personalitySFW = document.getElementById('charPersonalitySFW').value.trim();
+            const charType = document.getElementById('charType').value;
+            const tags = document.getElementById('charTags').value.trim();
+            const nsfwDefault = document.getElementById('charNSFWDefault').checked;
+
+            if (!name || !bio || !personalityNSFW || !personalitySFW) {
+                alert('Please fill in all required fields!');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/create_character', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        bio: bio,
+                        personality_nsfw: personalityNSFW,
+                        personality_sfw: personalitySFW,
+                        character_type: charType,
+                        tags: tags,
+                        nsfw_default: nsfwDefault
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Character created successfully!');
+                    window.location.href = '/';
+                } else {
+                    alert('Error creating character. Please try again.');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
