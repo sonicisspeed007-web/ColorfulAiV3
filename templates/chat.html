@@ -33,7 +33,7 @@
             </div>
         </div>
 
-        <div class="messages-container" id="messagesContainer">
+        <div class="messages-container" id="messagesContainer" {% if background_url %}style="background-image: url('{{ background_url }}'); background-size: cover; background-position: center;"{% endif %}>
             {% for memory in memories %}
             <div class="message {{ 'user-message' if memory.role == 'user' else 'bot-message' }}">
                 <div class="message-content">{{ memory.content }}</div>

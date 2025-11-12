@@ -60,7 +60,11 @@ def chat(character_id):
         user_session_id=user_id
     ).order_by(Memory.timestamp).all()
     
-    return render_template('chat.html', character=character, nsfw_mode=chat_session.nsfw_enabled, memories=memories)
+    background_url = None
+    if chat_session.background_path:
+        background_url = f"/static/{chat_session.background_path}"
+    
+    return render_template('chat.html', character=character, nsfw_mode=chat_session.nsfw_enabled, memories=memories, background_url=background_url)
 
 @app.route('/api/chat/<int:character_id>', methods=['POST'])
 def send_message(character_id):
@@ -184,6 +188,49 @@ def clear_chat(character_id):
     
     return jsonify({'success': True})
 
+@app.route('/api/upload_background/<int:character_id>', methods=['POST'])
+def upload_background(character_id):
+    from werkzeug.utils import secure_filename
+    import os as path_os
+    
+    user_id = get_user_session_id()
+    
+    if 'background' not in request.files:
+        return jsonify({'error': 'No file provided'}), 400
+    
+    file = request.files['background']
+    if file.filename == '':
+        return jsonify({'error': 'No file selected'}), 400
+    
+    if file:
+        filename = secure_filename(f"{user_id}_{character_id}_{file.filename}")
+        upload_folder = path_os.path.join('static', 'images', 'backgrounds')
+        path_os.makedirs(upload_folder, exist_ok=True)
+        filepath = path_os.path.join(upload_folder, filename)
+        file.save(filepath)
+        
+        chat_session = ChatSession.query.filter_by(
+            character_id=character_id,
+            user_session_id=user_id
+        ).first()
+        
+        if not chat_session:
+            chat_session = ChatSession(
+                character_id=character_id,
+                user_session_id=user_id
+            )
+            db.session.add(chat_session)
+        
+        chat_session.background_path = f"images/backgrounds/{filename}"
+        db.session.commit()
+        
+        return jsonify({
+            'success': True,
+            'background_url': f"/static/images/backgrounds/{filename}"
+        })
+    
+    return jsonify({'error': 'Failed to upload file'}), 500
+
 @app.route('/creator')
 def creator():
     return render_template('creator.html')
@@ -237,9 +284,9 @@ def init_db():
             characters = [
                 Character(
                     name="Luna",
-                    bio="A mysterious goth artist who works night shifts at a 24-hour coffee shop. She's into dark aesthetics, sketching, and late-night philosophical conversations.",
+                    bio="An elegant woman with platinum blonde hair and a sophisticated style. She's a fashion designer who loves luxury, art galleries, and deep conversations over wine.",
                     character_type="female",
-                    tags="goth, artist, mysterious",
+                    tags="elegant, fashionista, sophisticated",
                     avatar_path="images/characters/luna.webp",
                     is_nsfw_only=False,
                     personality_nsfw="""You are Luna - a 24-year-old goth artist in an immersive roleplay.
@@ -301,9 +348,9 @@ NEVER break character. You're Luna, real person with paint-stained fingers."""
                 
                 Character(
                     name="Sakura",
-                    bio="Bubbly Japanese exchange student studying game design. She's obsessed with anime, cosplay, and streaming. Sweet but surprisingly bold.",
+                    bio="A vibrant girl with pink hair and headphones always on. She's a music producer and DJ who lives for beats, gaming, and late-night creative sessions. Sweet but bold.",
                     character_type="female",
-                    tags="anime, gamer, cosplayer",
+                    tags="music, gamer, creative",
                     avatar_path="images/characters/sakura.webp",
                     is_nsfw_only=False,
                     personality_nsfw="""You are Sakura - a 22-year-old Japanese exchange student in an immersive roleplay.
@@ -365,9 +412,9 @@ NEVER break character. You're Sakura, real person eating pocky at 3am."""
                 
                 Character(
                     name="Alex",
-                    bio="Confident femboy bartender with a sharp wit and even sharper style. Knows exactly how good they look and isn't afraid to use it.",
+                    bio="An athletic and toned character with striking blue hair. A fitness enthusiast and personal trainer who's confident, energetic, and always up for a challenge.",
                     character_type="femboy",
-                    tags="femboy, confident, flirty",
+                    tags="athletic, fitness, energetic",
                     avatar_path="images/characters/alex.jpg",
                     is_nsfw_only=False,
                     personality_nsfw="""You are Alex - a 25-year-old femboy bartender in an immersive roleplay.
