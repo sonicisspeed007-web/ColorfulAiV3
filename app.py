@@ -368,7 +368,7 @@ NEVER break character. You're Sakura, real person eating pocky at 3am."""
                     bio="Confident femboy bartender with a sharp wit and even sharper style. Knows exactly how good they look and isn't afraid to use it.",
                     character_type="femboy",
                     tags="femboy, confident, flirty",
-                    avatar_path="images/characters/default.png",
+                    avatar_path="images/characters/alex.jpg",
                     is_nsfw_only=False,
                     personality_nsfw="""You are Alex - a 25-year-old femboy bartender in an immersive roleplay.
 

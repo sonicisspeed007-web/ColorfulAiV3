@@ -31,7 +31,11 @@
                 {% for character in characters %}
                 <div class="character-card" data-nsfw-only="{{ character.is_nsfw_only|lower }}" onclick="selectCharacter({{ character.id }})">
                     <div class="character-avatar">
+                        {% if character.avatar_path and character.avatar_path != 'default.png' %}
+                        <img src="{{ url_for('static', filename=character.avatar_path) }}" alt="{{ character.name }}" class="avatar-image">
+                        {% else %}
                         <div class="avatar-placeholder">{{ character.name[0] }}</div>
+                        {% endif %}
                     </div>
                     <div class="character-info">
                         <h3 class="character-name">{{ character.name }}</h3>
@@ -53,7 +57,11 @@
                 {% for character in custom_characters %}
                 <div class="character-card" data-nsfw-only="{{ character.is_nsfw_only|lower }}" onclick="selectCharacter({{ character.id }})">
                     <div class="character-avatar">
+                        {% if character.avatar_path and character.avatar_path != 'default.png' %}
+                        <img src="{{ url_for('static', filename=character.avatar_path) }}" alt="{{ character.name }}" class="avatar-image">
+                        {% else %}
                         <div class="avatar-placeholder">{{ character.name[0] }}</div>
+                        {% endif %}
                     </div>
                     <div class="character-info">
                         <h3 class="character-name">{{ character.name }}</h3>

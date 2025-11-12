@@ -172,6 +172,14 @@ h1 {
     margin-bottom: 1rem;
 }
 
+.avatar-image {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent-purple);
+}
+
 .avatar-placeholder {
     width: 80px;
     height: 80px;
