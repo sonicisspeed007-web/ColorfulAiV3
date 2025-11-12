@@ -31,8 +31,8 @@ def index():
 @app.route('/chat/<int:character_id>')
 def chat(character_id):
     character = Character.query.get_or_404(character_id)
-    nsfw_mode = request.args.get('nsfw', 'true').lower() == 'true'
     user_id = get_user_session_id()
+    requested_nsfw = request.args.get('nsfw', 'true').lower() == 'true'
     
     chat_session = ChatSession.query.filter_by(
         character_id=character_id, 
@@ -43,21 +43,24 @@ def chat(character_id):
         chat_session = ChatSession(
             character_id=character_id, 
             user_session_id=user_id,
-            nsfw_enabled=nsfw_mode
+            nsfw_enabled=requested_nsfw
         )
         db.session.add(chat_session)
         db.session.commit()
     else:
-        chat_session.nsfw_enabled = nsfw_mode
+        chat_session.nsfw_enabled = requested_nsfw
         chat_session.last_active = datetime.utcnow()
         db.session.commit()
+    
+    if character.is_nsfw_only and not chat_session.nsfw_enabled:
+        return render_template('error.html', message="This character is only available in NSFW mode."), 403
     
     memories = Memory.query.filter_by(
         character_id=character_id,
         user_session_id=user_id
     ).order_by(Memory.timestamp).all()
     
-    return render_template('chat.html', character=character, nsfw_mode=nsfw_mode, memories=memories)
+    return render_template('chat.html', character=character, nsfw_mode=chat_session.nsfw_enabled, memories=memories)
 
 @app.route('/api/chat/<int:character_id>', methods=['POST'])
 def send_message(character_id):
@@ -68,6 +71,9 @@ def send_message(character_id):
     
     if not user_message:
         return jsonify({'error': 'Message cannot be empty'}), 400
+    
+    if character.is_nsfw_only and not nsfw_mode:
+        return jsonify({'error': 'This character is only available in NSFW mode'}), 403
     
     chat_session = ChatSession.query.filter_by(
         character_id=character_id,
