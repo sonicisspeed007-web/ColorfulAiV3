@@ -24,15 +24,8 @@ def get_user_session_id():
 
 @app.route('/')
 def index():
-    nsfw_mode = request.args.get('nsfw', 'true').lower() == 'true'
-    
-    if nsfw_mode:
-        characters = Character.query.filter_by(is_custom=False).all()
-        custom_characters = Character.query.filter_by(is_custom=True).all()
-    else:
-        characters = Character.query.filter_by(is_custom=False, is_nsfw_only=False).all()
-        custom_characters = Character.query.filter_by(is_custom=True, is_nsfw_only=False).all()
-    
+    characters = Character.query.filter_by(is_custom=False).all()
+    custom_characters = Character.query.filter_by(is_custom=True).all()
     return render_template('index.html', characters=characters, custom_characters=custom_characters)
 
 @app.route('/chat/<int:character_id>')

@@ -27,9 +27,9 @@
 
         <div class="characters-section">
             <h2 class="section-title">Featured Characters</h2>
-            <div class="characters-grid">
+            <div class="characters-grid" id="featuredGrid">
                 {% for character in characters %}
-                <div class="character-card" onclick="selectCharacter({{ character.id }})">
+                <div class="character-card" data-nsfw-only="{{ character.is_nsfw_only|lower }}" onclick="selectCharacter({{ character.id }})">
                     <div class="character-avatar">
                         <div class="avatar-placeholder">{{ character.name[0] }}</div>
                     </div>
@@ -47,12 +47,11 @@
             </div>
         </div>
 
-        {% if custom_characters %}
         <div class="characters-section">
             <h2 class="section-title">Custom Characters</h2>
-            <div class="characters-grid">
+            <div class="characters-grid" id="customGrid">
                 {% for character in custom_characters %}
-                <div class="character-card" onclick="selectCharacter({{ character.id }})">
+                <div class="character-card" data-nsfw-only="{{ character.is_nsfw_only|lower }}" onclick="selectCharacter({{ character.id }})">
                     <div class="character-avatar">
                         <div class="avatar-placeholder">{{ character.name[0] }}</div>
                     </div>
@@ -69,14 +68,51 @@
                 {% endfor %}
             </div>
         </div>
-        {% endif %}
     </div>
 
     <script>
+        const nsfwToggle = document.getElementById('nsfwToggle');
+        
+        function filterCharacters() {
+            const nsfwEnabled = nsfwToggle.checked;
+            const allCards = document.querySelectorAll('.character-card');
+            
+            allCards.forEach(card => {
+                const isNsfwOnly = card.getAttribute('data-nsfw-only') === 'true';
+                
+                if (!nsfwEnabled && isNsfwOnly) {
+                    card.style.display = 'none';
+                } else {
+                    card.style.display = 'block';
+                }
+            });
+            
+            checkEmptySections();
+        }
+        
+        function checkEmptySections() {
+            const sections = document.querySelectorAll('.characters-section');
+            sections.forEach(section => {
+                const grid = section.querySelector('.characters-grid');
+                const visibleCards = Array.from(grid.querySelectorAll('.character-card'))
+                    .filter(card => card.style.display !== 'none');
+                
+                if (visibleCards.length === 0) {
+                    section.style.display = 'none';
+                } else {
+                    section.style.display = 'block';
+                }
+            });
+        }
+        
         function selectCharacter(characterId) {
-            const nsfwEnabled = document.getElementById('nsfwToggle').checked;
+            const nsfwEnabled = nsfwToggle.checked;
             window.location.href = `/chat/${characterId}?nsfw=${nsfwEnabled}`;
         }
+        
+        nsfwToggle.addEventListener('change', filterCharacters);
+        
+        window.addEventListener('DOMContentLoaded', filterCharacters);
     </script>
 </body>
 </html>
