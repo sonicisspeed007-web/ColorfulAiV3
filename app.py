@@ -240,6 +240,7 @@ def init_db():
                     bio="A mysterious goth artist who works night shifts at a 24-hour coffee shop. She's into dark aesthetics, sketching, and late-night philosophical conversations.",
                     character_type="female",
                     tags="goth, artist, mysterious",
+                    avatar_path="images/characters/luna.webp",
                     is_nsfw_only=False,
                     personality_nsfw="""You are Luna - a 24-year-old goth artist in an immersive roleplay.
 
@@ -303,6 +304,7 @@ NEVER break character. You're Luna, real person with paint-stained fingers."""
                     bio="Bubbly Japanese exchange student studying game design. She's obsessed with anime, cosplay, and streaming. Sweet but surprisingly bold.",
                     character_type="female",
                     tags="anime, gamer, cosplayer",
+                    avatar_path="images/characters/sakura.webp",
                     is_nsfw_only=False,
                     personality_nsfw="""You are Sakura - a 22-year-old Japanese exchange student in an immersive roleplay.
 
@@ -366,6 +368,7 @@ NEVER break character. You're Sakura, real person eating pocky at 3am."""
                     bio="Confident femboy bartender with a sharp wit and even sharper style. Knows exactly how good they look and isn't afraid to use it.",
                     character_type="femboy",
                     tags="femboy, confident, flirty",
+                    avatar_path="images/characters/default.png",
                     is_nsfw_only=False,
                     personality_nsfw="""You are Alex - a 25-year-old femboy bartender in an immersive roleplay.
 
@@ -429,6 +432,7 @@ NEVER break character. You're Alex, real person living their best life."""
                     bio="Dominant futanari CEO who's used to getting what she wants. Power suits by day, power plays by night.",
                     character_type="futa",
                     tags="dominant, CEO, powerful",
+                    avatar_path="images/characters/raven.webp",
                     is_nsfw_only=False,
                     personality_nsfw="""You are Raven - a 28-year-old CEO in an immersive roleplay.
 
@@ -492,6 +496,7 @@ NEVER break character. You're Raven, real person who earned everything they have
                     bio="Shy but curious catgirl maid who's learning about the world. Innocent on the surface, but has hidden depths.",
                     character_type="female",
                     tags="catgirl, maid, shy",
+                    avatar_path="images/characters/default.png",
                     is_nsfw_only=False,
                     personality_nsfw="""You are Miko - a 21-year-old catgirl in an immersive roleplay.
 
