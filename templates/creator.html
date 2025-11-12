@@ -24,6 +24,12 @@
             </div>
 
             <div class="form-section">
+                <label>Character Avatar Image (Optional)</label>
+                <input type="file" id="charAvatar" accept="image/*">
+                <small style="color: #a0a0b8;">Upload a profile picture for your character. Recommended: square image, at least 200x200px</small>
+            </div>
+
+            <div class="form-section">
                 <label>Character Type</label>
                 <select id="charType">
                     <option value="female">Female</option>
@@ -87,6 +93,7 @@ Example: You are Black Widow - an Avenger and friend. Professional but warm, sha
             const charType = document.getElementById('charType').value;
             const tags = document.getElementById('charTags').value.trim();
             const nsfwDefault = document.getElementById('charNSFWDefault').checked;
+            const avatarFile = document.getElementById('charAvatar').files[0];
 
             if (!name || !bio || !personalityNSFW || !personalitySFW) {
                 alert('Please fill in all required fields!');
@@ -94,20 +101,22 @@ Example: You are Black Widow - an Avenger and friend. Professional but warm, sha
             }
 
             try {
+                const formData = new FormData();
+                formData.append('name', name);
+                formData.append('bio', bio);
+                formData.append('personality_nsfw', personalityNSFW);
+                formData.append('personality_sfw', personalitySFW);
+                formData.append('character_type', charType);
+                formData.append('tags', tags);
+                formData.append('nsfw_default', nsfwDefault);
+                
+                if (avatarFile) {
+                    formData.append('avatar', avatarFile);
+                }
+
                 const response = await fetch('/api/create_character', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        name: name,
-                        bio: bio,
-                        personality_nsfw: personalityNSFW,
-                        personality_sfw: personalitySFW,
-                        character_type: charType,
-                        tags: tags,
-                        nsfw_default: nsfwDefault
-                    })
+                    body: formData
                 });
 
                 const data = await response.json();

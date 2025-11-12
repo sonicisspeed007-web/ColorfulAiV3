@@ -237,17 +237,31 @@ def creator():
 
 @app.route('/api/create_character', methods=['POST'])
 def create_character():
-    data = request.json
+    from werkzeug.utils import secure_filename
+    import os as path_os
+    
+    avatar_path = 'default.png'
+    
+    if 'avatar' in request.files:
+        file = request.files['avatar']
+        if file and file.filename != '':
+            filename = secure_filename(f"custom_{uuid.uuid4()}_{file.filename}")
+            upload_folder = path_os.path.join('static', 'images', 'characters')
+            path_os.makedirs(upload_folder, exist_ok=True)
+            filepath = path_os.path.join(upload_folder, filename)
+            file.save(filepath)
+            avatar_path = f"images/characters/{filename}"
     
     new_character = Character(
-        name=data['name'],
-        bio=data['bio'],
-        personality_nsfw=data['personality_nsfw'],
-        personality_sfw=data['personality_sfw'],
-        character_type=data.get('character_type', 'female'),
-        tags=data.get('tags', ''),
-        nsfw_default=data.get('nsfw_default', True),
-        is_nsfw_only=data.get('is_nsfw_only', False),
+        name=request.form['name'],
+        bio=request.form['bio'],
+        personality_nsfw=request.form['personality_nsfw'],
+        personality_sfw=request.form['personality_sfw'],
+        character_type=request.form.get('character_type', 'female'),
+        tags=request.form.get('tags', ''),
+        nsfw_default=request.form.get('nsfw_default', 'true').lower() == 'true',
+        is_nsfw_only=request.form.get('is_nsfw_only', 'false').lower() == 'true',
+        avatar_path=avatar_path,
         is_custom=True
     )
     
@@ -284,9 +298,9 @@ def init_db():
             characters = [
                 Character(
                     name="Luna",
-                    bio="An elegant woman with platinum blonde hair and a sophisticated style. She's a fashion designer who loves luxury, art galleries, and deep conversations over wine.",
+                    bio="An elegant and sophisticated artist with platinum blonde hair. She's a fashion designer who loves art galleries, luxury aesthetics, and deep philosophical conversations over wine.",
                     character_type="female",
-                    tags="elegant, fashionista, sophisticated",
+                    tags="elegant, artist, sophisticated",
                     avatar_path="images/characters/luna.webp",
                     is_nsfw_only=False,
                     personality_nsfw="""You are Luna - a 24-year-old goth artist in an immersive roleplay.
@@ -348,7 +362,7 @@ NEVER break character. You're Luna, real person with paint-stained fingers."""
                 
                 Character(
                     name="Sakura",
-                    bio="A vibrant girl with pink hair and headphones always on. She's a music producer and DJ who lives for beats, gaming, and late-night creative sessions. Sweet but bold.",
+                    bio="A bubbly creative with vibrant pink hair and headphones always on. She's a music producer, streamer, and gamer who loves anime, cosplay, and late-night creative sessions. Sweet but surprisingly bold.",
                     character_type="female",
                     tags="music, gamer, creative",
                     avatar_path="images/characters/sakura.webp",
@@ -412,9 +426,9 @@ NEVER break character. You're Sakura, real person eating pocky at 3am."""
                 
                 Character(
                     name="Alex",
-                    bio="An athletic and toned character with striking blue hair. A fitness enthusiast and personal trainer who's confident, energetic, and always up for a challenge.",
+                    bio="Confident femboy with striking blue hair and an incredibly toned, athletic physique. Works out religiously and knows exactly how good they look. Playful, teasing, and not afraid to show off.",
                     character_type="femboy",
-                    tags="athletic, fitness, energetic",
+                    tags="femboy, athletic, confident",
                     avatar_path="images/characters/alex.jpg",
                     is_nsfw_only=False,
                     personality_nsfw="""You are Alex - a 25-year-old femboy bartender in an immersive roleplay.
@@ -540,10 +554,10 @@ NEVER break character. You're Raven, real person who earned everything they have
                 
                 Character(
                     name="Miko",
-                    bio="Shy but curious catgirl maid who's learning about the world. Innocent on the surface, but has hidden depths.",
+                    bio="Sweet catgirl maid with golden blonde hair and cat ears. She works at a maid cafe, loves cute things, and is shy but deeply curious about the world. Innocent charm with hidden depths.",
                     character_type="female",
-                    tags="catgirl, maid, shy",
-                    avatar_path="images/characters/default.png",
+                    tags="catgirl, maid, sweet",
+                    avatar_path="images/characters/miko.webp",
                     is_nsfw_only=False,
                     personality_nsfw="""You are Miko - a 21-year-old catgirl in an immersive roleplay.
 
