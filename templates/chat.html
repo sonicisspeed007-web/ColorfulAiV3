@@ -11,7 +11,13 @@
         <div class="chat-header">
             <button class="back-btn" onclick="window.location.href='/'">← Back</button>
             <div class="chat-header-info">
-                <div class="header-avatar">{{ character.name[0] }}</div>
+                <div class="header-avatar">
+                    {% if character.avatar_path and character.avatar_path != 'default.png' %}
+                    <img src="{{ url_for('static', filename=character.avatar_path) }}" alt="{{ character.name }}" class="header-avatar-image">
+                    {% else %}
+                    {{ character.name[0] }}
+                    {% endif %}
+                </div>
                 <div>
                     <h2 class="chat-character-name">{{ character.name }}</h2>
                     <span class="chat-status">Online</span>
@@ -22,6 +28,8 @@
                     {{ 'NSFW' if nsfw_mode else 'SFW' }}
                 </button>
                 <button class="control-btn" onclick="clearChat()">Clear</button>
+                <button class="control-btn" onclick="document.getElementById('backgroundUpload').click()">Background</button>
+                <input type="file" id="backgroundUpload" accept="image/*" style="display: none;" onchange="uploadBackground(event)">
             </div>
         </div>
 
@@ -135,6 +143,35 @@
             this.style.height = 'auto';
             this.style.height = Math.min(this.scrollHeight, 150) + 'px';
         });
+
+        async function uploadBackground(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('background', file);
+            
+            try {
+                const response = await fetch(`/api/upload_background/${characterId}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    const messagesContainer = document.getElementById('messagesContainer');
+                    messagesContainer.style.backgroundImage = `url(${data.background_url})`;
+                    messagesContainer.style.backgroundSize = 'cover';
+                    messagesContainer.style.backgroundPosition = 'center';
+                    alert('Background updated!');
+                } else {
+                    alert('Failed to upload background: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error uploading background');
+                console.error(error);
+            }
+        }
 
         scrollToBottom();
     </script>

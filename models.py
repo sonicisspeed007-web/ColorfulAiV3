@@ -60,11 +60,13 @@ class Session(db.Model):
     nsfw_enabled = db.Column(db.Boolean, default=True)
     greeting_shown = db.Column(db.Boolean, default=False)
     last_active = db.Column(db.DateTime, default=datetime.utcnow)
+    background_path = db.Column(db.String(200), default=None)
     
     def to_dict(self):
         return {
             'id': self.id,
             'character_id': self.character_id,
             'nsfw_enabled': self.nsfw_enabled,
-            'greeting_shown': self.greeting_shown
+            'greeting_shown': self.greeting_shown,
+            'background_path': self.background_path
         }
